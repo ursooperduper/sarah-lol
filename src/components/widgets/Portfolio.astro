@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content'
-import HoverIcons from '@/components/ui/HoverIcons.astro'
 
 // Get all portfolio items
 const illustration = await getCollection('illustration')
@@ -47,7 +46,6 @@ const sortedTypeDesign = sortItems(typeDesign)
 ---
 
 <section class="portfolio">
-  <HoverIcons />
   <div class="portfolio-grid">
     <!-- Illustration Column -->
     <div class="portfolio-column">

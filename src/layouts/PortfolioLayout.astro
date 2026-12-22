@@ -1,115 +1,481 @@
 ---
 import '@/styles/global.css'
+import '@/styles/modules.css'
 import BaseHead from '@/components/layout/BaseHead.astro'
-import Header from '@/components/layout/Header.astro'
-import Footer from '@/components/layout/Footer.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import BackButton from '@/components/ui/BackButton.astro'
-import FormattedDate from '@/components/widgets/FormattedDate.astro'
 import GitHubCard from '@/components/ui/GitHubCard.astro'
+import TypeSpecimen from '@/components/type/TypeSpecimen.astro'
+import ProjectArt from '@/components/home/ProjectArt.astro'
+import { projectStyles } from '@/components/home/projectStyles'
 import { render } from 'astro:content'
 import { themeConfig } from '@/config'
 
 const { entry } = Astro.props
-const { title, description, image, url } = entry.data
+const { title, description, image } = entry.data
 const { Content } = await render(entry)
+// Pages that mark up their content in blocks get the full-width module grid
+const modular = entry.body?.includes('class="mod-row')
+
+// Genuary daily posts (genuary-2026/01 and so on) link back to the month page
+const day = entry.id.match(/^genuary-2026\/(\d+)$/)?.[1]
+const style = day
+  ? { color: 'purple', hero: 'lime', art: 'count' }
+  : (projectStyles[entry.id] ?? { color: 'ink', hero: 'orange' })
+const specimen = ({ 'moxtile-variable': 'moxtile', 'outpost-mono': 'outpost' } as const)[
+  entry.id as 'moxtile-variable' | 'outpost-mono'
+]
+const back = day
+  ? { href: '/creative-code/genuary-2026/', label: 'Genuary 2026' }
+  : { href: '/', label: 'Index' }
 ---
 
 <BaseLayout title={title} description={description} type="page">
   <BaseHead title={title} description={description} image={image} slot="head" />
-  
-  <div class="page-content">
-    <div>
-      <Header />
-    </div>
-    <main>
-      <article class="portfolio-item-content">
-        <div class="portfolio-item-header">
-          <BackButton />
-          <header>
-            <h1>{title}</h1>
-            {description && <p class="description">{description}</p>}
-          </header>
+
+  <div class="pj">
+    <div class="pj-hero">
+      <header class:list={['tile', 'pj-title', style.hero]}>
+        <div class="top">
+          <p class="role">
+            <a href="/">{themeConfig.site.author}</a>
+          </p>
         </div>
-        
-        <div class="portfolio-item-body prose">
-          <Content />
-        </div>
-      </article>
-    </main>
-    <GitHubCard />
-    {
-      themeConfig.general.footer && (
         <div>
-          <Footer />
+          <a class="pj-back" href={back.href}>&larr; {back.label}</a>
+          <h1>{title}</h1>
+          {description && <p class="pj-description">{description}</p>}
         </div>
-      )
-    }
+      </header>
+      <div class:list={['tile', 'pj-art', style.color, style.art]}>
+        <ProjectArt art={style.art} count={day ?? style.count} />
+      </div>
+    </div>
+
+    <main class:list={{ modular, day }}>
+      {specimen && <TypeSpecimen font={specimen} url={entry.data.url} />}
+      <article class:list={[modular ? 'pj-modules' : 'pj-body', 'prose', { gallery: entry.id.startsWith('genuary-202') && !day, day }]}>
+        <Content />
+      </article>
+      {
+        !modular && (
+          <div class="pj-body">
+            <GitHubCard />
+          </div>
+        )
+      }
+    </main>
+
+    <footer>
+      <span>&copy; {new Date().getFullYear()} {themeConfig.site.author}</span>
+      <span>It ain't what you got, it's what you make. - Shovels &amp; Rope</span>
+    </footer>
   </div>
 </BaseLayout>
 
-<style>
-  .page-content {
+<script>
+  // p5.svg's stand-in canvas has no on-screen size, so p5 reads the mouse wrongly once an SVG
+  // sketch is scaled. Give it the size of the visible SVG before p5 handles each event.
+  const sizeSvgCanvas = () => {
+    const canvas = (window as any)._renderer?.elt
+    const svg = document.querySelector('#sketch-holder .p5Canvas > svg')
+    if (!canvas || !svg || canvas.scrollWidth !== undefined) return
+    Object.defineProperties(canvas, {
+      scrollWidth: { configurable: true, get: () => svg.getBoundingClientRect().width },
+      scrollHeight: { configurable: true, get: () => svg.getBoundingClientRect().height }
+    })
+  }
+  for (const type of ['mousemove', 'mousedown', 'touchstart', 'touchmove']) {
+    window.addEventListener(type, sizeSvgCanvas, { capture: true, passive: true })
+  }
+</script>
+
+<style is:global>
+  .pj {
+    --font-size-s: 0.9375rem;
+    --font-size-m: 1.125rem;
+    --font-size-l: 1.5rem;
+    --sans: 'Outfit', sans-serif;
+    --text-primary: rgba(17, 17, 17, 0.92);
+    --text-secondary: rgba(17, 17, 17, 0.68);
+  }
+  html.dark .pj {
+    --text-primary: rgba(244, 244, 239, 0.92);
+    --text-secondary: rgba(244, 244, 239, 0.68);
+  }
+  .pj .prose {
+    color: var(--text-primary);
+  }
+
+  .pj .pj-hero {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+    background: var(--line);
+  }
+  .pj .pj-title {
+    grid-column: span 3;
+    min-height: 400px;
+  }
+  .pj .role a {
+    text-decoration: none;
+  }
+  /* The toggle is drawn in near-black, so match the block it sits on */
+  .pj .ink .theme-toggle .hollow-circle,
+  .pj .purple .theme-toggle .hollow-circle {
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+  .pj .ink .theme-toggle .solid-circle,
+  .pj .purple .theme-toggle .solid-circle {
+    background: #fff;
+  }
+  .pj .pj-back {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 8px 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .pj h1 {
+    font-size: clamp(48px, 7vw, 104px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .pj .pj-description {
+    max-width: 36rem;
+    margin-top: 16px;
+    font-size: 1.375rem;
+  }
+  .pj .pj-art {
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  .pj .pj-art .art {
+    margin: 0;
+    max-width: 100%;
+  }
+  .pj .pj-art .moxtile-word {
+    font-size: clamp(34px, 4vw, 64px);
+  }
+  .pj .pj-art .outpost-word {
+    font-size: clamp(36px, 4.2vw, 68px);
+  }
+
+  .pj main {
     flex: 1;
+    padding: 56px 24px 72px;
+  }
+  .pj .pj-body {
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+  }
+  /* Text rhythm inside the article (the shared block styles zero these out) */
+  .pj .pj-body p {
+    margin: 1.25em 0;
+  }
+  .pj .pj-body h1 {
+    font-size: 2.125rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 1.6em 0 0.5em;
+  }
+  .pj .pj-body h2 {
+    font-size: 1.625rem;
+    margin: 1.6em 0 0.5em;
+  }
+  .pj .pj-body canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+  .pj .pj-body .control-group > *,
+  .pj .pj-body .color-group input[type='text'] {
+    min-width: 0;
+  }
+  .pj .pj-art.purple .big-count {
+    color: var(--orange);
+  }
+  .pj .pj-body.gallery {
+    max-width: 80rem;
+  }
+  .pj .prose img {
+    width: 100%;
+    height: auto;
+  }
+  .pj .gen-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 32px 24px;
+    margin-top: 40px;
+  }
+  .pj .gen-post {
+    max-width: none;
+    min-width: 0;
+  }
+  .pj .gen-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .pj .gen-thumb img {
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+  }
+
+  /* Days that haven't happened yet: visible, but greyed out and not clickable */
+  .pj .gen-post.soon {
+    opacity: 0.45;
+    cursor: default;
+    user-select: none;
+  }
+  .pj .gen-post.soon .gen-thumb {
+    display: grid;
+    place-items: center;
+    background: var(--line);
+    color: #fff;
+  }
+  .pj .gen-post.soon .gen-thumb span {
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  .pj .gen-post h2 {
+    margin: 12px 0 0;
+    font-size: 1.25rem;
+  }
+  .pj .gen-post p {
+    margin: 4px 0 0;
+    font-family: inherit;
+    font-style: normal;
+    font-size: var(--font-size-s);
+  }
+
+  /* Call-to-action button inside a color block */
+  .pj .mod-text a.mod-cta {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 16px 22px;
+    border: 3px solid #111;
+    background: #111;
+    color: #fff;
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  .pj .mod-text a.mod-cta::after {
+    content: '\00a0\2197';
+  }
+  .pj .mod-text a.mod-cta:hover,
+  .pj .mod-text a.mod-cta:focus-visible {
+    background: var(--lime);
+    color: #111;
+  }
+
+  /* Text links inside the color blocks keep the size of the text around them */
+  .pj :is(.mod-text, .mod-wide) a {
+    font-size: inherit;
+  }
+
+  /* SVG sketches come with a fixed pixel size: let them scale like the canvas ones */
+  .pj .pj-body #sketch-holder .p5Canvas {
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
+  }
+  .pj .pj-body #sketch-holder .p5Canvas > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pj .pj-body > .controls,
+  .pj .pj-body > .control-panel {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  .pj .pj-body .controls input {
+    max-width: 100%;
+  }
+  .pj .pj-body > .frame {
+    /* Day 28's poster asks for black, but the light theme's --bg was overriding it */
+    --bg: #000;
+    width: min(100%, 540px);
+    height: auto;
+    aspect-ratio: 4 / 5;
+    transform: none;
+  }
+
+  /* Genuary day pages: sketch on the left, controls and notes on the right */
+  @media (min-width: 901px) {
+    .pj main.day {
+      padding: 0;
+    }
+    .pj .pj-body.day {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      /* the last, flexible row takes the sketch's spare height, so the right column stays tight */
+      grid-template-rows: repeat(40, auto) 1fr;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, var(--ink) 0 60%, var(--line) 60% calc(60% + 6px), transparent 0);
+    }
+    .pj .pj-body.day::before,
+    .pj .pj-body.day::after {
+      content: '';
+      grid-column: 2;
+      height: 40px;
+    }
+    .pj .pj-body.day > * {
+      grid-column: 2;
+      min-width: 0;
+      margin-left: 46px;
+      margin-right: 40px;
+    }
+    .pj .pj-body.day > :is(#sketch-holder, .frame) {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      justify-self: center;
+      width: calc(100% - 80px);
+      /* sketches are 4:5, so this keeps the whole piece on screen */
+      max-width: min(720px, calc((100vh - 48px) * 0.8));
+      margin: 40px 0;
+    }
+    .pj .pj-body.day > :is(.controls, .control-panel) {
+      max-width: calc(100% - 86px);
+    }
+    .pj .pj-body.day > .frame {
+      width: min(calc(100% - 80px), 720px, calc((100vh - 48px) * 0.8));
+      max-width: none;
+    }
+  }
+
+  /* Block layout for project stories */
+  .pj main.modular {
+    padding: 0;
+  }
+  .pj .pj-modules {
+    margin: 0;
     display: flex;
     flex-direction: column;
+    gap: 6px;
+    padding: 0 6px;
+    background: var(--line);
   }
-
-  .page-content main {
-    flex: 1;
+  .pj .mod-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
   }
-
-  .portfolio-item-content {
-    /* max-width: var(--content-width); */
-    /* margin: 0 auto; */
-    padding: 2rem 0rem;
+  .pj .mod-row > .mod-text {
+    grid-column: span 1;
   }
-
-  .portfolio-item-header {
-    margin-bottom: 2rem;
+  .pj .mod-row > .mod-media {
+    grid-column: span 3;
   }
-
-  .portfolio-item-header header {
-    margin-top: 0rem;
+  .pj .mod-row.flip > .mod-text {
+    order: 2;
   }
-
-  .portfolio-item-header h1 {
-    font-size: var(--font-size-l);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-heading);
-    margin-bottom: 1rem;
-    line-height: 1.2;
+  .pj .mod-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px;
+    font-size: 1.375rem;
   }
-
-  .portfolio-item-header .description {
-    font-size: var(--font-size-m);
-    color: var(--text-secondary);
-    line-height: 1.5;
+  .pj .mod-text p {
+    margin: 0;
+    font-size: inherit;
+    color: inherit;
+    line-height: 1.45;
   }
-
-  .portfolio-item-header .external-link a {
-    color: var(--color-accent);
-    text-decoration: none;
-    font-weight: var(--font-weight-bold);
-    transition: opacity 0.2s ease;
+  .pj .mod-wide {
+    padding: 72px 40px;
+    text-align: center;
   }
-
-  .portfolio-item-header .external-link a:hover {
-    opacity: 0.8;
+  .pj .mod-wide p {
+    max-width: 30em;
+    margin: 0 auto;
+    font-size: 2rem;
+    line-height: 1.25;
   }
-
-  .portfolio-item-body {
-    color: var(--color-text-body);
-    line-height: 1.7;
+  .pj .mod-media {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    background: var(--paper);
   }
-
-  @media (max-width: 767px) {
-    .portfolio-item-content {
-      padding: 1rem 0rem;
+  .pj .mod-media :is(p, figure) {
+    margin: 0;
+  }
+  .pj .mod-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+  }
+  /* The captions repeat the same title under every photo; alt text stays on the image */
+  .pj .mod-media :is(figcaption, .img-caption),
+  .pj .mod-media p > img::after {
+    display: none;
+  }
+  .pj .mod-gallery {
+    display: grid;
+    grid-template-columns: var(--cols, repeat(3, minmax(0, 1fr)));
+    gap: 6px;
+  }
+  .pj .pj-modules > :last-child {
+    margin-bottom: 0;
+  }
+  @media (max-width: 900px) {
+    .pj .mod-row,
+    .pj .mod-gallery {
+      grid-template-columns: minmax(0, 1fr);
     }
+    .pj .mod-row > .mod-text,
+    .pj .mod-row > .mod-media {
+      grid-column: span 1;
+    }
+    .pj .mod-row.flip > .mod-text {
+      order: 0;
+    }
+    .pj .mod-text {
+      padding: 32px 28px;
+      font-size: 1.1875rem;
+    }
+    .pj .mod-wide p {
+      font-size: 1.5rem;
+    }
+  }
 
-    .portfolio-item-header h1 {
-      font-size: var(--font-size-l);
+  .pj footer {
+    border-top: 6px solid var(--line);
+  }
+
+  @media (max-width: 900px) {
+    .pj .pj-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pj .pj-title {
+      grid-column: span 1;
+      min-height: 320px;
+    }
+    .pj .pj-art {
+      min-height: 200px;
+    }
+    .pj .pj-art .moxtile-word {
+      font-size: clamp(40px, 12vw, 72px);
+    }
+    .pj .pj-art .outpost-word {
+      font-size: clamp(40px, 12vw, 72px);
     }
   }
 </style>

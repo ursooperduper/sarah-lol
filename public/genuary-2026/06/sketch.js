@@ -18,13 +18,13 @@ function setup() {
   // Use the default renderer to support raster masking of the SVG assets
   const canvas = createCanvas(WIDTH, HEIGHT);
   canvas.parent('sketch-holder');
-  pixelDensity(1);
+  pixelDensity(2); // sharp on high-density screens
 
   maskLayer = createGraphics(WIDTH, HEIGHT);
   maskLayer.pixelDensity(1);
 
   revealLayer = createGraphics(WIDTH, HEIGHT);
-  revealLayer.pixelDensity(1);
+  revealLayer.pixelDensity(2);
 
   canvas.mouseOver(() => {
     isPointerOverCanvas = true;

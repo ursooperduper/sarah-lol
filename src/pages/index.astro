@@ -1,13 +1,14 @@
 ---
-import IndexLayout from '@/layouts/IndexLayout.astro'
-import About from '@/components/widgets/About.astro'
-import Portfolio from '@/components/widgets/Portfolio.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import BaseHead from '@/components/layout/BaseHead.astro'
+import ModuleGrid from '@/components/home/ModuleGrid.astro'
+import '@/styles/global.css'
 import { themeConfig } from '@/config'
+
+const { title, description } = themeConfig.site
 ---
 
-<IndexLayout title={themeConfig.site.title} description={themeConfig.site.description}>
-  <About />
-  <main>
-    <Portfolio />
-  </main>
-</IndexLayout>
+<BaseLayout title={title} description={description} type="page">
+  <BaseHead title={title} description={description} slot="head" />
+  <ModuleGrid />
+</BaseLayout>

@@ -263,10 +263,10 @@ function keyPressed() {
   } else if (key === "l" || key === "L") {
     SHOW_LEGEND = !SHOW_LEGEND;
     redraw();
-  } else if (key === "[") {
+  } else if (key === "[" || key === "-") {
     cell = max(MIN_CELL, cell - 1);
     redraw();
-  } else if (key === "]") {
+  } else if (key === "]" || key === "+" || key === "=") {
     cell = min(MAX_CELL, cell + 1);
     redraw();
   }

@@ -1100,6 +1100,8 @@ function keyPressed() {
   if (key === 'r' || key === 'R') {
     generateLineage();
   } else if (key === 's' || key === 'S') {
+    saveSVG();
+  } else if (key === 'p' || key === 'P') {
     savePNG();
   } else if (key === 'v' || key === 'V') {
     saveSVG();

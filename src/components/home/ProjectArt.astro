@@ -1,0 +1,35 @@
+---
+const { art, count = '31' } = Astro.props
+---
+
+{art === 'count' && <p class="art big-count" aria-hidden="true">{count}</p>}
+{art === 'moxtile' && <p class="art moxtile-word" aria-hidden="true">MOXTILE</p>}
+{art === 'outpost' && <p class="art outpost-word" aria-hidden="true">&gt;_ MARS</p>}
+{art === 'grid' && (
+  <svg class="art grid-art" viewBox="0 0 240 120" aria-hidden="true">
+    <rect width="120" height="120" fill="#274F3F" />
+    <circle cx="60" cy="60" r="46" fill="#FFCC00" />
+    <circle cx="60" cy="60" r="22" fill="#274F3F" />
+    <rect x="120" width="60" height="60" fill="#C1B9DD" />
+    <path d="M120 60V0a60 60 0 0 1 60 60z" fill="#F39EAC" />
+    <rect x="180" width="30" height="30" fill="#fff" />
+    <circle cx="195" cy="15" r="11" fill="#274F3F" />
+    <rect x="210" width="30" height="30" fill="#59C0D3" />
+    <rect x="180" y="30" width="30" height="30" fill="#FFCC00" />
+    <path d="M180 30l30 30h-30z" fill="#274F3F" />
+    <rect x="210" y="30" width="30" height="30" fill="#F39EAC" />
+    <circle cx="225" cy="45" r="11" fill="#fff" />
+    <rect x="120" y="60" width="60" height="60" fill="#59C0D3" />
+    <circle cx="150" cy="90" r="20" fill="#274F3F" />
+    <rect x="180" y="60" width="60" height="60" fill="#274F3F" />
+    <path d="M180 60h60v60z" fill="#C1B9DD" />
+  </svg>
+)}
+{art === 'eyes' && (
+  <svg class="art eyes-art" viewBox="0 0 240 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="58" fill="#fff" />
+    <circle cx="180" cy="60" r="58" fill="#fff" />
+    <circle cx="76" cy="60" r="28" fill="#111" />
+    <circle cx="196" cy="60" r="28" fill="#111" />
+  </svg>
+)}

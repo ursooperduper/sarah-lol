@@ -1,0 +1,559 @@
+---
+// Specimen sheet for the two typefaces. Character lists in charsets.json were read
+// from the font files; regenerate them if the fonts gain or lose characters.
+import charsets from './charsets.json'
+
+const { font, url } = Astro.props as { font: 'moxtile' | 'outpost'; url?: string }
+const moxtile = font === 'moxtile'
+const groups = Object.entries(charsets[font] as Record<string, string>)
+const total = groups.reduce((n, [, chars]) => n + [...chars].length, 0)
+
+const axes = [
+  { tag: 'wdth', name: 'Width', value: -100 },
+  { tag: 'slnt', name: 'Slant', value: 0 },
+  { tag: 'HGHT', name: 'Height', value: 0 },
+  { tag: 'HROT', name: 'Rotation', value: 0 }
+]
+const settings = (changes: Record<string, number> = {}) =>
+  axes.map((a) => `'${a.tag}' ${changes[a.tag] ?? a.value}`).join(', ')
+
+const presets = [
+  { name: 'Regular', values: {} },
+  { name: 'Wide', values: { wdth: 100 } },
+  { name: 'Tall', values: { HGHT: 100 } },
+  { name: 'Short', values: { HGHT: -100 } },
+  { name: 'Slant', values: { slnt: 100 } },
+  { name: 'Rotated', values: { HROT: 100 } }
+]
+const weights = [
+  { name: 'Light', value: 300, color: 'lime' },
+  { name: 'Regular', value: 400, color: 'orange' },
+  { name: 'Bold', value: 700, color: 'purple' }
+]
+const facts = moxtile
+  ? [['4', 'variable axes'], ['30', 'named styles'], [String(total), 'characters']]
+  : [['3', 'weights'], [total.toLocaleString('en-US'), 'characters'], ['3', 'scripts']]
+const family = moxtile ? "'Moxtile Variable', sans-serif" : "'Outpost Mono', monospace"
+const axisColors = ['lime', 'orange', 'purple', 'paper']
+const features = [
+  { name: 'Small caps', tag: 'smcp', text: 'Mission Control' },
+  { name: 'Old-style figures', tag: 'onum', text: '0123456789' },
+  { name: 'Fractions', tag: 'frac', text: '1/2 3/4 5/8' },
+  { name: 'Ordinals', tag: 'ordn', text: '1a 2o' }
+]
+const terminal = `ares@outpost-7:~$ status --all
+  oxygen      [########--]  82%
+  water       [######----]  61%
+  solar       [#########-]  94%
+
+if (dust_storm >= 0.75) {
+  seal(airlock) && notify("crew");
+}`
+// Combining marks need something to sit on
+const shown = (c: string) => (/\p{M}/u.test(c) ? '◌' + c : c)
+const waterfall = [96, 72, 56, 40, 28, 20, 16]
+const line = 'Sphinx of black quartz, judge my vow 0123456789'
+---
+
+<section class:list={['spec', font]} style={`--face: ${family}`} aria-label="Type specimen">
+  <div class="spec-row">
+    <div class:list={['spec-block', 'spec-hero', 'forest']}>
+      <p class="face spec-fit" data-fit>{moxtile ? 'MOXTILE' : 'OUTPOST'}</p>
+      <p class="face spec-fit sub" data-fit>{moxtile ? 'abcdefghijklm' : 'MONO >_ 0123'}</p>
+    </div>
+  </div>
+
+  <div class="spec-row facts">
+    {facts.map(([n, label], i) => (
+      <div class:list={['spec-block', ['lime', 'orange', 'purple'][i]]}>
+        <p class="spec-num">{n}</p>
+        <p>{label}</p>
+      </div>
+    ))}
+    {url && (
+      <a class="spec-block paper spec-get" href={url} target="_blank" rel="noopener noreferrer">
+        <span class="spec-num">&darr;</span>
+        <span>Get it on GitHub</span>
+      </a>
+    )}
+  </div>
+
+  <div class="spec-block paper spec-tester">
+    <h2>Type tester</h2>
+    <textarea class="face" rows="1" spellcheck="false" aria-label="Type your own text">{moxtile ? 'LUST & FOUND' : 'Hello, Olympus Mons'}</textarea>
+    {moxtile && (
+      <div class="spec-presets" role="group" aria-label="Styles">
+        {presets.map((p, i) => (
+          <button type="button" data-preset={JSON.stringify(p.values)} aria-pressed={i === 0 ? 'true' : 'false'}>{p.name}</button>
+        ))}
+      </div>
+    )}
+    <div class="spec-controls">
+      {moxtile
+        ? axes.map((a) => (
+            <label>
+              <span>{a.name} <output>{a.value}</output></span>
+              <input type="range" min="-100" max="100" step="1" value={a.value} data-axis={a.tag} />
+            </label>
+          ))
+        : (
+            <label>
+              <span>Weight</span>
+              <select data-weight>
+                {weights.map((w) => <option value={w.value} selected={w.value === 400}>{w.name}</option>)}
+              </select>
+            </label>
+          )}
+      <label>
+        <span>Size <output>96</output></span>
+        <input type="range" min="20" max="240" value="96" data-css="fontSize" data-unit="px" />
+      </label>
+      <label>
+        <span>Line height <output>1.1</output></span>
+        <input type="range" min="0.8" max="2" step="0.05" value="1.1" data-css="lineHeight" data-unit="" />
+      </label>
+      <label>
+        <span>Letter spacing <output>0</output></span>
+        <input type="range" min="-0.05" max="0.4" step="0.01" value="0" data-css="letterSpacing" data-unit="em" />
+      </label>
+    </div>
+  </div>
+
+  {moxtile ? (
+    axes.map((a, i) => (
+      <div class="spec-row three">
+        {[-100, 0, 100].map((v) => (
+          <div class:list={['spec-block', axisColors[i]]}>
+            <p class="spec-label">{a.name} {v > 0 ? '+' + v : v}</p>
+            <p class="face spec-big" style={`font-variation-settings: ${settings({ [a.tag]: v })}`}>Ag8</p>
+          </div>
+        ))}
+      </div>
+    ))
+  ) : (
+    <Fragment>
+      <div class="spec-row three">
+        {weights.map((w) => (
+          <div class:list={['spec-block', w.color]}>
+            <p class="spec-label">{w.name} {w.value}</p>
+            <p class="face spec-huge" style={`font-weight: ${w.value}`}>Rg</p>
+            <p class="face spec-alpha" style={`font-weight: ${w.value}`}>ABCDEFGHIJKLM<br />nopqrstuvwxyz<br />0123456789</p>
+          </div>
+        ))}
+      </div>
+      <div class="spec-row two">
+        <div class="spec-block ink">
+          <p class="spec-label">In the terminal</p>
+          <pre class="face"><code>{terminal}</code></pre>
+        </div>
+        <div class="spec-block paper">
+          <p class="spec-label">Latin, Greek and Cyrillic</p>
+          <p class="face spec-lang" lang="en">The quick brown fox jumps over the lazy dog.</p>
+          <p class="face spec-lang" lang="el">Ξεσκεπάζω την ψυχοφθόρα βδελυγμία.</p>
+          <p class="face spec-lang" lang="ru">Съешь же ещё этих мягких французских булок, да выпей чаю.</p>
+        </div>
+      </div>
+      <div class="spec-row features">
+        {features.map((f, i) => (
+          <div class:list={['spec-block', ['lime', 'paper', 'orange', 'purple'][i]]}>
+            <p class="spec-label">{f.name}</p>
+            <p class="face spec-feature">{f.text}</p>
+            <p class="face spec-feature" style={`font-feature-settings: '${f.tag}' 1`}>{f.text}</p>
+            <p class="spec-label">Off above, on below</p>
+          </div>
+        ))}
+      </div>
+    </Fragment>
+  )}
+
+  <div class="spec-block paper spec-waterfall">
+    <h2>Sizes</h2>
+    {waterfall.map((size) => (
+      <div class="spec-size">
+        <span class="spec-label">{size}px</span>
+        <p class="face" style={`font-size: ${size}px`}>{line}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="spec-row glyphs">
+    <div class="spec-block paper">
+      <h2>Character set</h2>
+      <div class="spec-presets" role="group" aria-label="Character groups">
+        {groups.map(([name, chars], i) => (
+          <button type="button" data-group={i} aria-pressed={i === 0 ? 'true' : 'false'}>{name} <small>{[...chars].length}</small></button>
+        ))}
+      </div>
+      {groups.map(([, chars], i) => (
+        <div class="spec-grid face" data-panel={i} hidden={i !== 0}>
+          {[...chars].map((c) => (
+            <button type="button" data-char={c}>{shown(c)}</button>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="spec-block orange spec-inspect" aria-live="polite">
+      <p class="face" data-inspect>{moxtile ? 'A' : 'R'}</p>
+      <p class="spec-label" data-code>{moxtile ? 'U+0041' : 'U+0052'}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initSpecimen() {
+    const spec = document.querySelector<HTMLElement>('.spec')
+    if (!spec || spec.dataset.ready) return
+    spec.dataset.ready = 'true'
+    const $$ = <T extends HTMLElement>(s: string) => Array.from(spec.querySelectorAll<T>(s))
+
+    // The tester is one line tall and grows only when its text wraps
+    const growTester = () => {
+      const t = spec.querySelector<HTMLTextAreaElement>('textarea')
+      if (!t) return
+      t.style.height = 'auto'
+      t.style.height = `${t.scrollHeight + (t.offsetHeight - t.clientHeight)}px`
+    }
+
+    // Big words always span their block exactly. Text width scales with font size, so
+    // resize from the current size instead of resetting to 100px (resetting made the
+    // page jump). Only re-fit when the width changes, not when the tester grows taller.
+    const fit = () => {
+      growTester()
+      $$('[data-fit]').forEach((el) => {
+        const room = el.parentElement!.clientWidth - 2 * parseFloat(getComputedStyle(el.parentElement!).paddingLeft)
+        // Two passes: glyph rounding at small sizes makes one pass slightly off
+        for (let pass = 0; pass < 2; pass++) {
+          const size = parseFloat(getComputedStyle(el).fontSize)
+          if (el.scrollWidth) el.style.fontSize = `${(size * room) / el.scrollWidth}px`
+        }
+      })
+    }
+    let lastWidth = 0
+    const refit = () => {
+      if (spec.clientWidth === lastWidth) return
+      lastWidth = spec.clientWidth
+      fit()
+    }
+    const refitNow = () => {
+      lastWidth = spec.clientWidth
+      fit()
+    }
+    document.fonts.ready.then(refitNow)
+    // The tester can pull in more font files (weights): re-fit once they have loaded
+    document.fonts.addEventListener('loadingdone', refitNow)
+    new ResizeObserver(refit).observe(spec)
+
+    const tester = spec.querySelector('textarea')!
+    const sliders = $$<HTMLInputElement>('[data-axis]')
+    const apply = () => {
+      $$<HTMLInputElement>('.spec-controls input').forEach((input) => {
+        input.parentElement!.querySelector('output')!.textContent = input.value
+        if (input.dataset.css) tester.style[input.dataset.css as 'fontSize'] = input.value + input.dataset.unit
+      })
+      if (sliders.length)
+        tester.style.fontVariationSettings = sliders.map((s) => `'${s.dataset.axis}' ${s.value}`).join(', ')
+      const weight = spec.querySelector<HTMLSelectElement>('[data-weight]')
+      if (weight) tester.style.fontWeight = weight.value
+      growTester()
+    }
+    tester.addEventListener('input', growTester)
+    const press = (buttons: HTMLElement[], on?: HTMLElement) =>
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === on)))
+    const presets = $$('[data-preset]')
+
+    spec.querySelector('.spec-controls')!.addEventListener('input', (e) => {
+      if ((e.target as HTMLElement).dataset.axis) press(presets)
+      apply()
+    })
+    presets.forEach((button) =>
+      button.addEventListener('click', () => {
+        const values = JSON.parse(button.dataset.preset!)
+        sliders.forEach((s) => (s.value = String(values[s.dataset.axis!] ?? (s.dataset.axis === 'wdth' ? -100 : 0))))
+        press(presets, button)
+        apply()
+      })
+    )
+    // Start smaller on phones
+    if (window.innerWidth < 640) spec.querySelector<HTMLInputElement>('[data-css="fontSize"]')!.value = '48'
+    apply()
+
+    const tabs = $$('[data-group]')
+    tabs.forEach((tab) =>
+      tab.addEventListener('click', () => {
+        press(tabs, tab)
+        $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.group))
+      })
+    )
+    const big = spec.querySelector('[data-inspect]')!
+    const code = spec.querySelector('[data-code]')!
+    const inspect = (e: Event) => {
+      const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-char]')
+      if (!cell) return
+      big.textContent = cell.textContent
+      code.textContent = 'U+' + cell.dataset.char!.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')
+    }
+    $$('.spec-grid').forEach((grid) => ['mouseover', 'focusin', 'click'].forEach((t) => grid.addEventListener(t, inspect)))
+  }
+  initSpecimen()
+  document.addEventListener('astro:page-load', initSpecimen)
+</script>
+
+<style is:global>
+  .pj .spec {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 6px 6px;
+    background: var(--line);
+  }
+  .pj .spec .face {
+    font-family: var(--face);
+    font-synthesis: none;
+  }
+  .pj .spec.moxtile .face {
+    font-variation-settings: 'wdth' -100, 'slnt' 0, 'HGHT' 0, 'HROT' 0;
+  }
+  .pj .spec p,
+  .pj .spec h2,
+  .pj .spec pre {
+    margin: 0;
+  }
+  .pj .spec-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .pj .spec-row.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pj .spec-row.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pj .spec-row.facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pj .spec-row.features {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pj .spec-row.glyphs {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  }
+  .pj .spec-block {
+    min-width: 0;
+    padding: 32px;
+    box-sizing: border-box;
+  }
+  .pj .spec-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .pj .spec h2 {
+    margin-bottom: 20px;
+    font-size: 1.75rem;
+  }
+  .pj .spec-hero {
+    overflow-anchor: none;
+    padding: 48px 40px;
+    overflow: hidden;
+    color: var(--lime);
+  }
+  .pj .spec .spec-fit {
+    width: max-content;
+    line-height: 1.1;
+    white-space: nowrap;
+    font-size: 12vw;
+  }
+  .pj .spec .spec-fit.sub {
+    margin-top: 24px;
+    color: #fff;
+  }
+  .pj .spec-num {
+    font-size: clamp(44px, 6vw, 88px);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .pj .spec-get {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .pj .spec-get:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .pj .spec textarea {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 24px 0;
+    border: 0;
+    border-bottom: 3px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    resize: none;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .pj .spec-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .pj .spec-presets button {
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 2px solid var(--line);
+    background: transparent;
+    color: inherit;
+    font: 600 1rem 'Outfit', sans-serif;
+    cursor: pointer;
+  }
+  .pj .spec-presets button[aria-pressed='true'] {
+    background: var(--on-paper);
+    color: var(--paper);
+  }
+  .pj .spec-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px 32px;
+    margin-top: 24px;
+  }
+  .pj .spec-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .pj .spec-controls input {
+    width: 100%;
+    accent-color: var(--forest);
+  }
+  html.dark .pj .spec-controls input {
+    accent-color: var(--lime);
+  }
+  .pj .spec-controls select {
+    min-height: 36px;
+    font: inherit;
+  }
+  .pj .spec .spec-big {
+    padding: 24px 0 8px;
+    font-size: clamp(40px, 9vw, 150px);
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .pj .spec .spec-huge {
+    font-size: clamp(64px, 14vw, 220px);
+    line-height: 1.15;
+  }
+  .pj .spec .spec-alpha {
+    font-size: clamp(11px, 1.9vw, 30px);
+    line-height: 1.5;
+  }
+  .pj .spec pre {
+    margin-top: 20px;
+    padding: 0;
+    overflow-x: auto;
+    background: transparent;
+    color: var(--lime);
+    font-size: clamp(14px, 1.5vw, 22px);
+    line-height: 1.6;
+  }
+  .pj .spec pre code {
+    font-family: inherit;
+  }
+  .pj .spec .spec-lang {
+    margin-top: 20px;
+    font-size: clamp(20px, 2.2vw, 32px);
+    line-height: 1.4;
+  }
+  .pj .spec .spec-feature {
+    padding: 20px 0 0;
+    font-size: clamp(20px, 2vw, 30px);
+    line-height: 1.4;
+  }
+  .pj .spec .spec-feature + .spec-label {
+    margin-top: 16px;
+    font-weight: 400;
+  }
+  .pj .spec-size {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: baseline;
+    padding: 12px 0;
+    border-top: 2px solid var(--line);
+  }
+  .pj .spec .spec-size .face {
+    overflow: hidden;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .pj .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 2px;
+    max-height: 520px;
+    margin-top: 20px;
+    padding: 2px;
+    overflow-y: auto;
+    background: var(--line);
+  }
+  .pj .spec-grid[hidden] {
+    display: none;
+  }
+  .pj .spec-grid button {
+    aspect-ratio: 1;
+    border: 0;
+    background: var(--paper);
+    color: var(--on-paper);
+    font: inherit;
+    font-size: 30px;
+    cursor: pointer;
+  }
+  .pj .spec-grid button:hover,
+  .pj .spec-grid button:focus-visible {
+    background: var(--lime);
+    color: #111;
+  }
+  .pj .spec-inspect {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+  }
+  .pj .spec-inspect .face {
+    font-size: clamp(120px, 18vw, 280px);
+    line-height: 1.2;
+  }
+  @media (max-width: 900px) {
+    .pj .spec-row.two,
+    .pj .spec-row.glyphs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pj .spec-row.facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pj .spec-row.features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pj .spec-inspect {
+      order: -1;
+      position: static;
+    }
+    .pj .spec-block {
+      padding: 24px 20px;
+    }
+    .pj .spec-row.three .spec-block {
+      padding: 16px 8px;
+    }
+    .pj .spec-row.three .spec-alpha {
+      display: none;
+    }
+  }
+</style>

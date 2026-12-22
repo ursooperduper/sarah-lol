@@ -117,6 +117,8 @@ function keyPressed() {
     monoMode = true;
     redraw();
   } else if (key === 's' || key === 'S') {
+    saveAsSvg();
+  } else if (key === 'p' || key === 'P') {
     saveAsPng();
   } else if (key === 'v' || key === 'V') {
     saveAsSvg();

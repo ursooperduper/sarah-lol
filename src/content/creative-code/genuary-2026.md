@@ -260,8 +260,6 @@ A month-long creative coding challenge exploring generative art through daily ex
   </div>
 </div>
 
-*Check back daily for new experiments and creative explorations!*
-
 <!-- <a href="https://github.com/ursooperduper/genuary-2026" class="gh-card" target="_blank" rel="noopener noreferrer">
   <div class="gh-title-bar">
     <span class="gh-repo-title">

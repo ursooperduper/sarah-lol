@@ -58,8 +58,9 @@
       },
 
       getEffectiveTheme() {
-        const stored = this.getStoredTheme()
-        return stored || this.getSystemTheme()
+        // The redesign is light only for now. To bring dark mode back, restore:
+        //   const stored = this.getStoredTheme(); return stored || this.getSystemTheme()
+        return 'light'
       },
 
       isUsingSystemTheme() {

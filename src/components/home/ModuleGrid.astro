@@ -1,0 +1,86 @@
+---
+import { getCollection } from 'astro:content'
+import About from '@/components/widgets/About.astro'
+import ProjectArt from '@/components/home/ProjectArt.astro'
+import { projectStyles } from '@/components/home/projectStyles'
+import { themeConfig } from '@/config'
+import '@/styles/modules.css'
+
+const sortItems = (items: any[]) =>
+  items.sort((a, b) => {
+    if (a.data.order && b.data.order) return a.data.order - b.data.order
+    return a.data.title.localeCompare(b.data.title)
+  })
+
+const illustration = sortItems(await getCollection('illustration'))
+// Genuary daily posts are listed on the Genuary page, not here
+const creativeCode = sortItems(
+  (await getCollection('creativeCode')).filter((item) => !item.id.includes('genuary-2026/'))
+)
+const typeDesign = sortItems(await getCollection('typeDesign'))
+
+const groups = [
+  { label: 'Art & Illustration', path: 'illustration', items: illustration },
+  { label: 'Creative Code', path: 'creative-code', items: creativeCode },
+  { label: 'Type Design', path: 'type-design', items: typeDesign }
+]
+
+const fallbackColors = ['orange', 'purple', 'lime', 'ink']
+
+const tiles = groups
+  .flatMap((group) => group.items.map((item) => ({ group, item })))
+  .map(({ group, item }, i) => ({
+    ...(projectStyles[item.id] ?? { color: fallbackColors[i % fallbackColors.length] }),
+    label: group.label,
+    soon: item.id === 'genuary-2027',
+    title: item.data.title,
+    description: item.data.description,
+    href: `/${group.path}/${item.id}/`
+  }))
+
+const [firstName, ...restOfName] = themeConfig.site.author.split(' ')
+---
+
+<div class="bh">
+  <div class="bh-grid">
+    <header class="tile lime wide intro-name">
+      <div class="top">
+        <p class="role">Artist, Designer, Creative Technologist</p>
+      </div>
+      <nav>
+        <h1><a href="/">{firstName}<br />{restOfName.join(' ')}</a></h1>
+      </nav>
+    </header>
+
+    <svg class="tile purple band" viewBox="0 0 360 360" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+      <path fill="#E9532D" d="M0 360V0a360 360 0 0 1 360 360z"></path>
+      <circle fill="#fff" cx="270" cy="90" r="60"></circle>
+    </svg>
+
+    <div class="tile forest about-tile">
+      <About />
+    </div>
+
+    <main class="projects">
+      {
+        tiles.map((tile) => (
+          <article class:list={['tile', 'project', tile.color, { wide: tile.wide }, tile.art]}>
+            <p class="label">{tile.label}</p>
+            <ProjectArt art={tile.art} count={tile.count} />
+            <div class="text">
+              <h2>
+                <a href={tile.href}>{tile.title}</a>
+              </h2>
+              <p>{tile.description}</p>
+            </div>
+          </article>
+        ))
+      }
+    </main>
+  </div>
+
+  <footer>
+    <span>&copy; {new Date().getFullYear()} {themeConfig.site.author}</span>
+    <span>It ain't what you got, it's what you make. - Shovels &amp; Rope</span>
+  </footer>
+</div>
