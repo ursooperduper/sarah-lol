@@ -1,6 +1,6 @@
 ---
 title: "Genuary 2027"
-description: "Coming soon: 31 days of creative code experiments."
+description: "31 days of creative code experiments."
 order: 0.5
 url: "https://genuary.art"
 ---

@@ -204,6 +204,16 @@ html.dark :is(.bh, .pj) {
 :is(.bh, .pj) .eyes h2 {
   font-size: 3.25rem;
 }
+:is(.bh, .pj) .eyes-art .pupil {
+  /* default gaze: looking right */
+  transform: translate(var(--px, 16px), var(--py, 0px));
+  transition: transform 0.12s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.bh, .pj) .eyes-art .pupil {
+    transition: none;
+  }
+}
 :is(.bh, .pj) .eyes-art {
   order: 2;
   width: 240px;

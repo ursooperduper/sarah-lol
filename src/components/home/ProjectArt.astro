@@ -29,7 +29,63 @@ const { art, count = '31' } = Astro.props
   <svg class="art eyes-art" viewBox="0 0 240 120" aria-hidden="true">
     <circle cx="60" cy="60" r="58" fill="#fff" />
     <circle cx="180" cy="60" r="58" fill="#fff" />
-    <circle cx="76" cy="60" r="28" fill="#111" />
-    <circle cx="196" cy="60" r="28" fill="#111" />
+    <circle class="pupil" cx="60" cy="60" r="28" fill="#111" />
+    <circle class="pupil" cx="180" cy="60" r="28" fill="#111" />
   </svg>
 )}
+
+<script>
+  // Eyes follow the pointer. Skipped entirely when the visitor prefers reduced motion.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const EYE_R = 58
+  const PUPIL_R = 28
+  const MAX = EYE_R - PUPIL_R - 3
+  const CENTERS = [60, 180]
+  let frame = 0
+  let lastX = 0
+  let lastY = 0
+
+  function pupils() {
+    return document.querySelectorAll<SVGCircleElement>('.eyes-art .pupil')
+  }
+
+  function reset() {
+    pupils().forEach((p) => {
+      p.style.removeProperty('--px')
+      p.style.removeProperty('--py')
+    })
+  }
+
+  function update() {
+    frame = 0
+    if (reduce.matches) return
+    document.querySelectorAll<SVGSVGElement>('.eyes-art').forEach((svg) => {
+      const r = svg.getBoundingClientRect()
+      if (!r.width) return
+      const scale = r.width / 240
+      svg.querySelectorAll<SVGCircleElement>('.pupil').forEach((p, i) => {
+        const cx = r.left + CENTERS[i] * scale
+        const cy = r.top + 60 * scale
+        const dx = (lastX - cx) / scale
+        const dy = (lastY - cy) / scale
+        const d = Math.hypot(dx, dy) || 1
+        const m = Math.min(MAX, d * 0.4)
+        p.style.setProperty('--px', `${(dx / d) * m}px`)
+        p.style.setProperty('--py', `${(dy / d) * m}px`)
+      })
+    })
+  }
+
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (reduce.matches) return
+      lastX = e.clientX
+      lastY = e.clientY
+      if (!frame) frame = requestAnimationFrame(update)
+    },
+    { passive: true },
+  )
+  document.documentElement.addEventListener('mouseleave', reset)
+  reduce.addEventListener('change', () => reduce.matches && reset())
+</script>
