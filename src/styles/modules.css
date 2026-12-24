@@ -232,6 +232,9 @@ html.dark :is(.bh, .pj) {
   letter-spacing: -0.06em;
   color: var(--orange);
 }
+:is(.bh, .pj) .purple .big-count {
+  color: var(--forest);
+}
 :is(.bh, .pj) .forest .big-count {
   color: var(--lime);
 }

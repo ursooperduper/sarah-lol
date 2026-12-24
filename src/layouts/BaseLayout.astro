@@ -47,6 +47,22 @@ const finalWidth = shouldUseCustomWidth ? `${widthValue}rem` : '25rem'
   </body>
 </html>
 
+<script>
+  // Tell screen reader users when a link opens in a new tab
+  const markNewTabLinks = () => {
+    document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]:not([data-newtab])').forEach((a) => {
+      a.dataset.newtab = ''
+      const hint = document.createElement('span')
+      hint.className = 'sr-only'
+      hint.textContent = ' (opens in a new tab)'
+      a.append(hint)
+      if (!a.rel.includes('noopener')) a.rel = `${a.rel} noopener`.trim()
+    })
+  }
+  document.addEventListener('astro:page-load', markNewTabLinks)
+  markNewTabLinks()
+</script>
+
 <style is:global>
   .layout-wrapper {
     display: flex;

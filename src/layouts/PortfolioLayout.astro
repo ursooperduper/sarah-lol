@@ -55,7 +55,7 @@ const back = day
       </div>
     </div>
 
-    <main class:list={{ modular, day }}>
+    <main class:list={{ modular, day }} data-sketch-label={day ? `${title}: ${description}` : undefined}>
       {specimen && <TypeSpecimen font={specimen} url={entry.data.url} />}
       <article class:list={[modular ? 'pj-modules' : 'pj-body', 'prose', { gallery: entry.id.startsWith('genuary-202') && !day, day }]}>
         <Content />
@@ -91,6 +91,43 @@ const back = day
   for (const type of ['mousemove', 'mousedown', 'touchstart', 'touchmove']) {
     window.addEventListener(type, sizeSvgCanvas, { capture: true, passive: true })
   }
+
+  // Accessibility for the Genuary sketches: a text label for the drawing, and a pause button
+  // for sketches that animate. Visitors who prefer reduced motion start with it paused.
+  const initSketchA11y = () => {
+    const main = document.querySelector<HTMLElement>('main[data-sketch-label]')
+    const holder = document.querySelector<HTMLElement>('#sketch-holder')
+    if (!main || !holder || holder.dataset.a11y) return
+    holder.dataset.a11y = ''
+    let tries = 0
+    const timer = setInterval(() => {
+      const svg = holder.querySelector('svg')
+      const canvas = holder.querySelector('canvas')
+      if (!svg && !canvas && ++tries < 25) return
+      clearInterval(timer)
+      const art = svg ?? canvas
+      if (art) {
+        art.setAttribute('role', 'img')
+        art.setAttribute('aria-label', main.dataset.sketchLabel ?? 'Generative artwork')
+        if (svg && canvas) canvas.setAttribute('aria-hidden', 'true')
+      }
+      const w = window as any
+      if (typeof w.isLooping !== 'function' || typeof w.noLoop !== 'function' || !w.isLooping()) return
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'sketch-pause'
+      const setState = (paused: boolean) => {
+        paused ? w.noLoop() : w.loop()
+        button.textContent = paused ? 'Play animation' : 'Pause animation'
+      }
+      button.addEventListener('click', () => setState(w.isLooping()))
+      holder.after(button)
+      setState(reduce.matches)
+    }, 200)
+  }
+  document.addEventListener('astro:page-load', initSketchA11y)
+  initSketchA11y()
 </script>
 
 <style is:global>
@@ -198,7 +235,7 @@ const back = day
     min-width: 0;
   }
   .pj .pj-art.purple .big-count {
-    color: var(--orange);
+    color: var(--forest);
   }
   .pj .pj-body.gallery {
     max-width: 80rem;
@@ -230,9 +267,25 @@ const back = day
 
   /* Days that haven't happened yet: visible, but greyed out and not clickable */
   .pj .gen-post.soon {
-    opacity: 0.45;
+    opacity: 0.75;
     cursor: default;
     user-select: none;
+  }
+  .sketch-pause {
+    display: inline-block;
+    margin: 0 0 2rem;
+    padding: 12px 18px;
+    border: 3px solid #111;
+    background: #fff;
+    color: #111;
+    font: 600 1rem/1 var(--sans);
+    cursor: pointer;
+  }
+  .sketch-pause:hover {
+    background: var(--lime);
+  }
+  .pj .gen-post.soon p {
+    color: #111;
   }
   .pj .gen-post.soon .gen-thumb {
     display: grid;
