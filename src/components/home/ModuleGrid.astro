@@ -15,7 +15,7 @@ const sortItems = (items: any[]) =>
 const illustration = sortItems(await getCollection('illustration'))
 // Genuary daily posts are listed on the Genuary page, not here
 const creativeCode = sortItems(
-  (await getCollection('creativeCode')).filter((item) => !item.id.includes('genuary-2026/'))
+  (await getCollection('creativeCode')).filter((item) => !/^genuary-\d{4}\//.test(item.id))
 )
 const typeDesign = sortItems(await getCollection('typeDesign'))
 

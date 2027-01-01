@@ -6,9 +6,9 @@ const illustration = await getCollection('illustration')
 const creativeCode = await getCollection('creativeCode')
 const typeDesign = await getCollection('typeDesign')
 
-// Filter out Genuary daily posts (keep only main genuary-2026 page)
+// Filter out Genuary daily posts (keep only each year's main page)
 const filterCreativeCode = (items: any[]) => 
-  items.filter(item => !item.id.includes('genuary-2026/'))
+  items.filter(item => !/^genuary-\d{4}\//.test(item.id))
 
 // Sort by order (if provided) or by title
 const sortItems = (items: any[]) => 

@@ -16,8 +16,9 @@ const { Content } = await render(entry)
 // Pages that mark up their content in blocks get the full-width module grid
 const modular = entry.body?.includes('class="mod-row')
 
-// Genuary daily posts (genuary-2026/01 and so on) link back to the month page
-const day = entry.id.match(/^genuary-2026\/(\d+)$/)?.[1]
+// Genuary daily posts (genuary-2026/01 and so on) link back to their year's page
+const [, year, day] = entry.id.match(/^genuary-(\d{4})\/(\d+)$/) ?? []
+const genuary = `genuary-${year}`
 const style = day
   ? { color: 'purple', hero: 'lime', art: 'count' }
   : (projectStyles[entry.id] ?? { color: 'ink', hero: 'orange' })
@@ -25,11 +26,11 @@ const specimen = ({ 'moxtile-variable': 'moxtile', 'outpost-mono': 'outpost' } a
   entry.id as 'moxtile-variable' | 'outpost-mono'
 ]
 // Share image: one per project (public/og/<id>.png); Genuary day pages use the month's image
-const ogImage = projectStyles[day ? 'genuary-2026' : entry.id]
-  ? `/og/${day ? 'genuary-2026' : entry.id}.png`
+const ogImage = projectStyles[day ? genuary : entry.id]
+  ? `/og/${day ? genuary : entry.id}.png`
   : undefined
 const back = day
-  ? { href: '/creative-code/genuary-2026/', label: 'Genuary 2026' }
+  ? { href: `/creative-code/${genuary}/`, label: `Genuary ${year}` }
   : { href: '/', label: 'Index' }
 ---
 
