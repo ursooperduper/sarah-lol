@@ -11,9 +11,11 @@ Genuary is a month-long creative coding challenge, and I'll be taking part again
 
 <div class="gen-layout">
 
-  <div class="gen-post soon">
-    <div class="gen-thumb"><span aria-hidden="true">01</span></div>
-    <h2>Jan 01 <span class="sr-only">(coming soon)</span></h2>
+  <div class="gen-post">
+    <a href="/creative-code/genuary-2027/01/">
+      <div class="gen-thumb"><img src="/genuary-2027/01/thumb-01.png" alt="Day 1 thumbnail" width="600" height="600" /></div>
+      <h2>Jan 01</h2>
+    </a>
     <p>Work an AI couldn't produce</p>
   </div>
 

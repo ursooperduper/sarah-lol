@@ -9,7 +9,7 @@ import type { LayoutProps } from '@/types'
 type Props = LayoutProps
 
 const { type = 'page' } = Astro.props
-const disableTransitions = Astro.url.pathname.includes('/creative-code/genuary-2026/')
+const disableTransitions = /\/creative-code\/genuary-\d{4}\/\d/.test(Astro.url.pathname)
 const language = themeConfig.site.language || 'en-US'
 const contentWidth = themeConfig.general.contentWidth
 const fadeAnimation = themeConfig.general.fadeAnimation
